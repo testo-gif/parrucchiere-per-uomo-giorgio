@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Parrucchiere Per Uomo Giorgio — Bologna</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--purple:#c084fc;--dark:#1a1a1a;--light:#faf9f7;--call-green:#1a5c2a;--wa-green:#25D366}
+body{font-family:'Inter',sans-serif;background:var(--light);color:var(--dark)}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif}
+#buy-banner{position:fixed;top:0;left:0;width:100%;background:#000;color:#fff;z-index:9999;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#buy-banner p{font-size:14px}
+#buy-banner a.stripe{background:#ff4d00;color:#fff;text-decoration:none;padding:8px 18px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){#buy-banner .dt{display:none}}
+@media(min-width:601px){#buy-banner .mob{display:none}}
+.hero{height:100vh;background:url('https://maps.googleapis.com/maps/api/place/photo?maxwidth=1920&photoreference=Ab43m-sNQXGCaUG4K-dTxTcmGBMT7UQOa73M3oMuD_jKKZKo2YKsVJuYn_91IjBVUeD6iFuwVG9XuNqHMMdLi6D0b7MU0wbngP0fJeO3-H62fzgdpF1ogLPEt55TOw2A33iS4dI5uOMuTyh44sI-y84eDVDRd19o1nS0DUHP05bFHvAfs8Ep5eIz4M9OOq_4cVRs-Axz7sunCSX7l4NlXAdag4JyERDqDCPODhdanvoFv3tzsZ07UQ_pQtKCgIjIAzxiMNtqO8cSq_y8MyaiSVnotpWjz581csKaeOtF9J5cFy5F6IcCXMpKdU_FeotX0RJKTX0gncefHtmUkNTiqXqHl59zfS2qGSg78adsKZl91yrDnXUdgh_UMGW9tmIfWJB0v2wdjc0a3fWgmpmpuU13u7RrArXrd_A9NDWmRVVlyzw&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM') center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;margin-top:44px}
+.hero::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.48)}
+.hero-c{position:relative;z-index:1;color:#fff;padding:0 20px}
+.hero-c h1{font-size:clamp(2.2rem,6vw,5rem);font-weight:300;letter-spacing:.04em}
+.hero-c p{font-size:1.05rem;margin-top:10px;opacity:.9}
+.hero-c .stars{margin-top:14px;font-size:1.1rem;color:#ffd700}
+.hero-c a.cta{display:inline-block;margin-top:24px;padding:13px 34px;background:var(--purple);color:#fff;text-decoration:none;border-radius:2px;font-size:.95rem;letter-spacing:.06em}
+.numeri{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:3px solid var(--purple)}
+@media(max-width:600px){.numeri{grid-template-columns:repeat(2,1fr)}}
+.num{padding:36px 16px;text-align:center;border-right:1px solid #eee}
+.num:last-child{border-right:none}
+.num span{display:block;font-family:'Cormorant Garamond',serif;font-size:2.8rem;color:var(--purple);font-weight:300}
+.num p{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#666;margin-top:5px}
+.sec{padding:72px 5% 56px}
+.sec-t{font-size:clamp(1.8rem,4vw,3rem);font-weight:300;text-align:center;margin-bottom:10px}
+.sec-s{text-align:center;color:#666;font-size:.92rem;margin-bottom:44px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;max-width:1100px;margin:0 auto}
+.sc{background:#fff;padding:30px;border-radius:3px;border-left:3px solid var(--purple);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.sc h3{font-size:1.25rem;font-weight:400;margin-bottom:8px}
+.sc p{color:#666;font-size:.88rem;line-height:1.6;margin-bottom:14px}
+.sc .price{font-size:1.35rem;color:var(--purple);font-family:'Cormorant Garamond',serif}
+.about{background:#fff;padding:72px 5%}
+.about-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:768px){.about-in{grid-template-columns:1fr}}
+.about-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.about-imgs img{width:100%;height:190px;object-fit:cover;border-radius:2px}
+.about-imgs img:first-child{grid-column:1/-1;height:240px}
+.about-t h2{font-size:2.2rem;font-weight:300;margin-bottom:18px}
+.about-t p{color:#555;line-height:1.8;margin-bottom:14px}
+.gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+@media(max-width:600px){.gallery{grid-template-columns:repeat(2,1fr)}}
+.gallery img{width:100%;height:200px;object-fit:cover}
+.recensioni{background:var(--light);padding:72px 5%}
+.rec-inner{max-width:1100px;margin:0 auto}
+.rec-top{display:flex;align-items:flex-start;gap:40px;margin-bottom:40px;flex-wrap:wrap}
+.rec-score .big-num{font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:300;line-height:1;color:var(--dark)}
+.rec-score .big-stars{font-size:1.4rem;color:#f59e0b;margin:4px 0}
+.rec-score .rec-count{font-size:.85rem;color:#666}
+.rec-divider{width:1px;background:#ddd;height:80px;margin:0 20px;align-self:center}
+.rec-title h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;line-height:1.2}
+.rec-track{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media(max-width:700px){.rec-track{grid-template-columns:1fr}}
+.rev-card{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:24px;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.rev-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rev-meta .rev-name{font-weight:600;font-size:.95rem}
+.rev-meta .rev-when{font-size:.8rem;color:#888;margin-top:2px}
+.rev-stars{font-size:1rem;color:#f59e0b;margin-bottom:10px}
+.rev-text{font-size:.9rem;line-height:1.65;color:#444;font-style:italic}
+.rev-g{position:absolute;bottom:16px;right:16px}
+.rec-nav{display:flex;gap:10px;margin-top:24px}
+.rec-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid #ccc;background:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.rec-nav button:hover{border-color:var(--purple)}
+.orari{background:#fff;padding:72px 5%}
+.orari table{width:100%;max-width:560px;border-collapse:collapse;margin:28px auto 0}
+.orari td{padding:13px 0;border-bottom:1px solid #eee;font-size:.92rem}
+.orari td:last-child{text-align:right;color:var(--purple)}
+.faq{padding:72px 5%;background:var(--light)}
+.faq-in{max-width:780px;margin:0 auto}
+details{border-bottom:1px solid #e0e0e0;padding:18px 0}
+details summary{font-size:1rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::after{content:'+';font-size:1.3rem;color:var(--purple)}
+details[open] summary::after{content:'−'}
+details p{color:#555;line-height:1.7;margin-top:12px;font-size:.92rem}
+#map{height:380px;width:100%}
+.contatti{background:#1a1a1a;color:#fff;padding:56px 5%;text-align:center}
+.contatti h2{font-size:1.9rem;font-weight:300;margin-bottom:8px}
+.contatti p{color:#aaa;margin-bottom:5px}
+.contatti a{color:var(--purple);text-decoration:none}
+footer{background:#111;color:#666;text-align:center;padding:22px;font-size:.78rem}
+footer a{color:#888;cursor:pointer}
+/* STICKY BUTTONS */
+.sticky-btn{position:fixed;bottom:22px;right:22px;width:auto;min-width:54px;height:54px;border-radius:28px;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;text-decoration:none;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:8888;color:#fff;transition:transform .2s}
+.sticky-btn:hover{transform:scale(1.05)}
+.sticky-btn span{white-space:nowrap}
+.sticky-call{background:var(--call-green)}
+.sticky-wa{background:var(--wa-green)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal-box{background:#fff;padding:36px;max-width:580px;width:90%;max-height:80vh;overflow-y:auto;border-radius:3px}
+.modal-box h3{margin-bottom:14px;font-size:1.5rem;font-weight:300}
+.modal-box p{color:#555;line-height:1.7;font-size:.88rem;margin-bottom:8px}
+.modal-close{float:right;background:none;border:1px solid #ccc;padding:5px 12px;cursor:pointer;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="buy-banner">
+  <p class="dt">Ti piace questo sito? Il tuo potrebbe essere identico — online in 5 giorni per €99</p>
+  <p class="mob">Vuoi un sito così? €99</p>
+  <a href="https://buy.stripe.com/8x25kC7mo39M0bN1Mv1B601" target="_blank" class="stripe">Inizia ora →</a>
+</div>
+<section class="hero">
+  <div class="hero-c">
+    <h1>Parrucchiere Per Uomo Giorgio</h1>
+    <p>Via Mazzini,  97 · Bologna</p>
+    <div class="stars">★★★★½ 4.8 · 88 recensioni Google</div>
+    <a href="tel:+39 051 302307" class="cta">📞 Chiama ora</a>
+  </div>
+</section>
+<div class="numeri">
+  <div class="num"><span>4.8</span><p>Rating Google</p></div>
+  <div class="num"><span>88</span><p>Recensioni</p></div>
+  <div class="num"><span>15+</span><p>Anni esperienza</p></div>
+  <div class="num"><span>Bologna</span><p>Città</p></div>
+</div>
+<section class="sec" style="background:var(--light)">
+  <h2 class="sec-t">I Nostri Servizi</h2>
+  <p class="sec-s">Trattamenti professionali per ogni esigenza</p>
+  <div class="services">
+    <div class="sc"><h3>Taglio Donna</h3><p>Taglio su misura con consulenza personalizzata.</p><div class="price">da €35</div></div>
+    <div class="sc"><h3>Colore & Meches</h3><p>Colorazioni professionali con prodotti di alta qualità.</p><div class="price">da €55</div></div>
+    <div class="sc"><h3>Piega & Styling</h3><p>Piega professionale per ogni occasione.</p><div class="price">da €20</div></div>
+    <div class="sc"><h3>Trattamenti Capelli</h3><p>Maschere nutrienti, cheratina e ricostruzione.</p><div class="price">da €30</div></div>
+    <div class="sc"><h3>Taglio Uomo</h3><p>Taglio classico o moderno con finiture impeccabili.</p><div class="price">da €20</div></div>
+    <div class="sc"><h3>Acconciature Sposa</h3><p>Acconciature per matrimoni ed eventi speciali.</p><div class="price">da €80</div></div>
+  </div>
+</section>
+<section class="about">
+  <div class="about-in">
+    <div class="about-imgs">
+      <img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=600&photoreference=Ab43m-sNQXGCaUG4K-dTxTcmGBMT7UQOa73M3oMuD_jKKZKo2YKsVJuYn_91IjBVUeD6iFuwVG9XuNqHMMdLi6D0b7MU0wbngP0fJeO3-H62fzgdpF1ogLPEt55TOw2A33iS4dI5uOMuTyh44sI-y84eDVDRd19o1nS0DUHP05bFHvAfs8Ep5eIz4M9OOq_4cVRs-Axz7sunCSX7l4NlXAdag4JyERDqDCPODhdanvoFv3tzsZ07UQ_pQtKCgIjIAzxiMNtqO8cSq_y8MyaiSVnotpWjz581csKaeOtF9J5cFy5F6IcCXMpKdU_FeotX0RJKTX0gncefHtmUkNTiqXqHl59zfS2qGSg78adsKZl91yrDnXUdgh_UMGW9tmIfWJB0v2wdjc0a3fWgmpmpuU13u7RrArXrd_A9NDWmRVVlyzw&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="Salone" loading="lazy">
+      <img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=600&photoreference=Ab43m-tDrQWPgSTH1KGa1E639FWlwDiI_fBafAzds_ofqugMrmCed9KXANL0QLB7Fpm4JRyLUt_LI3RzYXxjUFMKwhBGcwLJHDWovXLv3Vh4MPrKlo3NpfbriB2s9aovQlWFfU18_XZbDpCdRaBZ0iUHU0cGXa2DtWpnVPVwG5_UhQKGptzf8VlQvN5okWCCenITmSuJp5waDRYbxafrkNMvoQqrEvQFRjY_ChhZvZEKg4LKBtFzJ6Wm-FY3geDiSw7Mj99-imo1Vt_j0Y69UWAz-0mj91kgodVvJjB_1iL3W0yg16U3QAIwf1EDXAs3yb1swWtW6umpNvFXb69uCGnylW8eDjtXvaEjlcSfpc5GCg3u6MbRxVgQy7eP-8_xVFLkjPRsEe-VkvvQhgV36Ze1_oJuAhI6YEaJ-L5ahLX3RMsq6XFu&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="Team" loading="lazy">
+      <img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=600&photoreference=Ab43m-uSEa3SGb0CCMIypDD4B-_y9-xyJtIMvY-JF1KT0mo-xUjQ6ua2FjzUKT3XqDONXVXhQgPW2OthQ0sdoAcmUF33-YCwIVeCsqFUDx1G0BMSfNgq9J1GGUMljZjqTNG6bTjKyM8O5zuD7lcGNUB44M3Gs_iANYnu0h6pfbs4GjIGQpncOGcQOKIKMCh2kY5wKvYmlF5cSrd2kh8bMCeULGsGGCvzb11tSdtzSXS0C4RbRVzeyFzz94eDH5JG8VeNPR_OSbHXH_IZ5z9Xa1T1YiGMCgViz4BlG4U17VKe1cz421cWKuuRFo8x6K3lyRKS_hGQjLjE54ODi9xIE0ZzCAl72jaEdw6I9XPbh_KRpt2eLOGCVSTV2bkmGa2Xxc_vs0UiM66elXaTA1xpcOfqG8gWEb9FMm8QivPQzqhoRpTR5ntH&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="Lavoro" loading="lazy">
+    </div>
+    <div class="about-t">
+      <h2>Chi Siamo</h2>
+      <p>Siamo un salone con oltre 15 anni di esperienza nel cuore di Bologna. La nostra passione per i capelli si riflette in ogni servizio.</p>
+      <p>Il nostro team si aggiorna costantemente sulle ultime tendenze per offrirti sempre il meglio.</p>
+      <p>Utilizziamo solo prodotti di qualità professionale, rispettosi dei capelli e dell'ambiente.</p>
+    </div>
+  </div>
+</section>
+<div class="gallery"><img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=Ab43m-tDrQWPgSTH1KGa1E639FWlwDiI_fBafAzds_ofqugMrmCed9KXANL0QLB7Fpm4JRyLUt_LI3RzYXxjUFMKwhBGcwLJHDWovXLv3Vh4MPrKlo3NpfbriB2s9aovQlWFfU18_XZbDpCdRaBZ0iUHU0cGXa2DtWpnVPVwG5_UhQKGptzf8VlQvN5okWCCenITmSuJp5waDRYbxafrkNMvoQqrEvQFRjY_ChhZvZEKg4LKBtFzJ6Wm-FY3geDiSw7Mj99-imo1Vt_j0Y69UWAz-0mj91kgodVvJjB_1iL3W0yg16U3QAIwf1EDXAs3yb1swWtW6umpNvFXb69uCGnylW8eDjtXvaEjlcSfpc5GCg3u6MbRxVgQy7eP-8_xVFLkjPRsEe-VkvvQhgV36Ze1_oJuAhI6YEaJ-L5ahLX3RMsq6XFu&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="" loading="lazy"><img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=Ab43m-uSEa3SGb0CCMIypDD4B-_y9-xyJtIMvY-JF1KT0mo-xUjQ6ua2FjzUKT3XqDONXVXhQgPW2OthQ0sdoAcmUF33-YCwIVeCsqFUDx1G0BMSfNgq9J1GGUMljZjqTNG6bTjKyM8O5zuD7lcGNUB44M3Gs_iANYnu0h6pfbs4GjIGQpncOGcQOKIKMCh2kY5wKvYmlF5cSrd2kh8bMCeULGsGGCvzb11tSdtzSXS0C4RbRVzeyFzz94eDH5JG8VeNPR_OSbHXH_IZ5z9Xa1T1YiGMCgViz4BlG4U17VKe1cz421cWKuuRFo8x6K3lyRKS_hGQjLjE54ODi9xIE0ZzCAl72jaEdw6I9XPbh_KRpt2eLOGCVSTV2bkmGa2Xxc_vs0UiM66elXaTA1xpcOfqG8gWEb9FMm8QivPQzqhoRpTR5ntH&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="" loading="lazy"><img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=Ab43m-v7p2vypBZ3CBy7oyG_WbKbruyIUbhCXJS_f0iN4yNGmxvN9lbNsYdT1GyLCZXMkV_e1ytbFwDO7X5Inp33qNNNblA9c55oP_gcUI8fsFwloLeLh4BbR41yA0P5FORR6kFhmqTIUBz4VJ-qdyZpYOaU8ur9EUqTnO5nNaK46iKw-BMjyTfCc96z3kuPiyFF9uhsp98EhH0PrQtYfnhPluOw-ne9rV6hLaz9fO0_uND9oardtppCVfFISt5vwWbOKa4Nkf8jqzlG1wtd2COms2RLuf0SfEix0OMRB26dDAMVscyW28CCw50FC2uDIeIj7sc_LzPlKi09t7iz_kt1rvwxD3up1Wb1kNLV9n1Vtk5uATFgqr-B5GTEFSaijBvuaZY_xpT4SsejJ9v7DPcxaqT96Ib38Q7ray996Q1n7SEIxg&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="" loading="lazy"><img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=Ab43m-uLvD0vQgwka0Ro5tXrYKuPd_IWlFdAGHkq5_3a7kDqwoqWniR8uoj_jEHeZa-SbReu8FW3Ies2E_Hm4NdC4Kqm3uNhEOTqAb2UdjGEBoW0w8CSXw_G7sri7Y-22l5MJhk6clV48euPF09OYqLdqAGNq9eX00WKEO1eCjHg1Aqv5VG7vTu4w59WiquaiznvKzWvcG9uijZybZAIngKh1cIEPNdwpNVep0FCkiU0YT-WVJbdhtJ5-zEFo8O78-8hfIiDIbSnqgukKhdt1Tcqm-_jAIy4VMf-pp1KirLcmmyA6aFFM6tO_LMpnUb1diqhYJmVEF016UUJp8eu7_ef16j4X9-YSRfLNA5R9CPfbudGUVnJLRkIwWTYLJpt6ZC-_w0HvOtoiXzEkN2BlWhVSJ2l5GXXNL9o1BDe9EXfSLOVV52m&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="" loading="lazy"><img src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=Ab43m-uzZA40aH1MKpwAzCor5_RRWHut23Ej8FsGpAEkHYVA2McdBlBkJ8bKiPglseAkx7vFDVguAo1W1WWwFEG_2nOH34Bpzolsa7q8vZGjXmtBWRHIFD9tOiJ8iDH-Wp5RdwcwcJY2E3vTPJDj21qsvyog37ZESurnVGK1deW8vw1u1o3Z6ZJBtBhd9yadmWsMgaMomOhXKMN_MWud1GIZO65hJ8ehOrsf_SBVPcRTouDz6FDYlVsCFxpSH2Fq_p5r4DkjxvTg0y5jDg2z61guz3kIOQ0P8GNP81J9DvXnYhKgnw-z4dPdpPTZ_5N28gxw5FsNrgIyI7hgLMw7h9Y3rR8l8-NEwX9OQk_EBz_RWWB9PebbzYveg_S04Uq-IUvI5k88Vob_c598HFpesxyi-0jbKi1JmtxVhoLO3HDTnpC4OQ&key=AIzaSyCYXbAb5oATfgJRzDY7v7_wNhQ6F7PltAM" alt="" loading="lazy"></div>
+<section class="recensioni">
+  <div class="rec-inner">
+    <div class="rec-top">
+      <div class="rec-score">
+        <div class="big-num">4.8</div>
+        <div class="big-stars">★★★★☆</div>
+        <div class="rec-count">88 recensioni Google</div>
+      </div>
+      <div class="rec-divider"></div>
+      <div class="rec-title"><h2>Cosa dicono<br>i nostri clienti</h2></div>
+    </div>
+    <div class="rec-track" id="rec-track"><div class="rev-card">
+  <div class="rev-header"><img src="https://lh3.googleusercontent.com/a-/ALV-UjVPdLTpjddW6LyZNqnu7UVbfaWIfp7HbELhlU7PRQ_xIzEp6l39OQ=s128-c0x00000000-cc-rp-mo" alt="MB" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"><div class="rev-meta"><div class="rev-name">Matteo Bolognesi</div><div class="rev-when">10 mesi fa</div></div></div>
+  <div class="rev-stars">★★★★★</div>
+  <p class="rev-text">"Giorgio è una garanzia. Competente, sempre disponibile e molto affabile. Consigliatissimo."</p>
+  <div class="rev-g"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div>
+</div>
+<div class="rev-card">
+  <div class="rev-header"><img src="https://lh3.googleusercontent.com/a-/ALV-UjXdy8Z9Aug4yMRVeSdhi31z7ziu_wkFCbN7gSfNDDQTZW7GTQV8=s128-c0x00000000-cc-rp-mo-ba3" alt="AT" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"><div class="rev-meta"><div class="rev-name">Antonio Todini</div><div class="rev-when">4 anni fa</div></div></div>
+  <div class="rev-stars">★★★★★</div>
+  <p class="rev-text">"Giorgio è stato veloce e professionale. Deve avere molta esperienza, perché ha saputo riconoscere la delicatezza della mia pelle e così ha adeguato l'intensità della rasatura pure accurata, senza calcare la mano. Anche fare due chiacchiere è stato un piacere. Ottimo rapporto tra qualità e prezzo. Ci"</p>
+  <div class="rev-g"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div>
+</div>
+<div class="rev-card">
+  <div class="rev-header"><img src="https://lh3.googleusercontent.com/a/ACg8ocLH8jm2So7IjFzuwS7kU2Wpyci3JUBshuJJEzGKZ7Ms2aNPPgBE=s128-c0x00000000-cc-rp-mo-ba4" alt="AT" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"><div class="rev-meta"><div class="rev-name">A T</div><div class="rev-when">5 anni fa</div></div></div>
+  <div class="rev-stars">★★★★★</div>
+  <p class="rev-text">"Prima e ottima esperienza.
+
+Dal punto di vista professionale, ho rilevato veramente ma veramente una competenza non da tutti (attento ai particolari, &quot;perché sono quelli che nel mio mestiere fanno realmente la differenza&quot;, mano ferma e precisione impeccabile)...quanto al punto di vista per"</p>
+  <div class="rev-g"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div>
+</div>
+<div class="rev-card">
+  <div class="rev-header"><img src="https://lh3.googleusercontent.com/a/ACg8ocKl2BxY_dmb7ewpxOgC9Qb6Vl45ASPig2fORS42vgKgcJg3fA=s128-c0x00000000-cc-rp-mo" alt="AB" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"><div class="rev-meta"><div class="rev-name">Antonio Bertin</div><div class="rev-when">4 anni fa</div></div></div>
+  <div class="rev-stars">★★★★★</div>
+  <p class="rev-text">"Bravo, preciso e professionale, rispettoso dei tempi degli appuntamenti , Giorgio è un affabulatore discreto ed empatico. A cortese richiesta NON parla di calcio, si rassegna a non dare una spuntatina alle sopraciglia, e a non irrorarti di lacca o altri cosmetici per iniziati: è quindi un gentleman "</p>
+  <div class="rev-g"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div>
+</div>
+<div class="rev-card">
+  <div class="rev-header"><img src="https://lh3.googleusercontent.com/a/ACg8ocIPK6hITZRDXMDX7r-nbdHJxWJE2a6drNP1Q9ELm1Z02djbPg=s128-c0x00000000-cc-rp-mo" alt="SQ" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"><div class="rev-meta"><div class="rev-name">saverio quadrio</div><div class="rev-when">1 anno fa</div></div></div>
+  <div class="rev-stars">★★★★★</div>
+  <p class="rev-text">"Sempre al top ; professionale, gentile,simpatico e onesto"</p>
+  <div class="rev-g"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div>
+</div>
+</div>
+    <div class="rec-nav">
+      <button onclick="slide(-1)">←</button>
+      <button onclick="slide(1)">→</button>
+    </div>
+  </div>
+</section>
+<script>
+var cards=document.querySelectorAll('.rev-card'),idx=0,pp=window.innerWidth<700?1:2;
+function show(){cards.forEach(function(c,i){c.style.display=(i>=idx&&i<idx+pp)?'block':'none'})}
+function slide(d){idx=Math.max(0,Math.min(idx+d,cards.length-pp));show()}
+show();
+window.addEventListener('resize',function(){pp=window.innerWidth<700?1:2;show()});
+</script>
+<section class="orari">
+  <h2 class="sec-t">Orari di Apertura</h2>
+  <table>
+    <tr><td>Lunedì</td><td>Chiuso</td></tr>
+    <tr><td>Martedì</td><td>09:00 – 18:30</td></tr>
+    <tr><td>Mercoledì</td><td>09:00 – 18:30</td></tr>
+    <tr><td>Giovedì</td><td>09:00 – 18:30</td></tr>
+    <tr><td>Venerdì</td><td>09:00 – 19:00</td></tr>
+    <tr><td>Sabato</td><td>08:30 – 17:00</td></tr>
+    <tr><td>Domenica</td><td>Chiuso</td></tr>
+  </table>
+</section>
+<section class="faq">
+  <div class="faq-in">
+    <h2 class="sec-t">Domande Frequenti</h2>
+    <details><summary>Devo prenotare in anticipo?</summary><p>Consigliamo sempre di prenotare. Accettiamo anche senza appuntamento quando possibile.</p></details>
+    <details><summary>Quanto dura un trattamento colore?</summary><p>Un colore completo richiede 2-3 ore. Per meches o balayage, 3-4 ore.</p></details>
+    <details><summary>Usate prodotti senza ammoniaca?</summary><p>Sì, offriamo colorazioni tradizionali e alternative senza ammoniaca.</p></details>
+    <details><summary>Fate acconciature per matrimoni?</summary><p>Sì! Servizio completo per sposa con prova inclusa.</p></details>
+    <details><summary>Quali metodi di pagamento accettate?</summary><p>Contanti, carte e pagamenti digitali (Apple Pay, Google Pay).</p></details>
+  </div>
+</section>
+<div id="map"></div>
+<script>
+var map=L.map('map').setView([44.4851178,11.3702366],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+L.marker([44.4851178,11.3702366]).addTo(map).bindPopup('<b>Parrucchiere Per Uomo Giorgio</b><br>Via Mazzini,  97').openPopup();
+</script>
+<section class="contatti">
+  <h2>Contattaci</h2>
+  <p style="margin-top:14px">Via Mazzini,  97, 40137 Bologna</p>
+  <p><a href="tel:+39 051 302307" style="color:var(--purple)">+39 051 302307</a></p>
+</section>
+<footer>
+  <p>© 2025 Parrucchiere Per Uomo Giorgio · Via Mazzini,  97, 40137 Bologna · <a onclick="document.getElementById('pm').classList.add('open')">Privacy Policy</a></p>
+</footer>
+<div id="pm" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('pm').classList.remove('open')">Chiudi</button>
+    <h3>Privacy Policy</h3>
+    <p>Questo sito non raccoglie dati personali, non usa cookie di profilazione e non effettua tracking.</p>
+    <p>Titolare: Parrucchiere Per Uomo Giorgio, Via Mazzini,  97, 40137 Bologna. Contatto: +39 051 302307</p>
+    <p>Ultimo aggiornamento: maggio 2025.</p>
+  </div>
+</div>
+<a href="tel:+39 051 302307" class="sticky-btn sticky-call" title="Chiama ora">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+  <span>Chiama</span>
+</a>
+</body></html>
